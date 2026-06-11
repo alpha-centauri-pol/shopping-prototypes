@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SPREE — Run</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1b4332;
+      --green-mid: #2d6a4f;
+      --paper: #faf6f0;
+      --paper-line: #d4cfc4;
+      --ink: #1a1a1a;
+      --muted: #6b6b6b;
+      --yellow: #ffd60a;
+      --red: #e63946;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--green);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top {
+      background: var(--green);
+      color: #fff;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+    }
+
+    .brand { font-size: 10px; font-weight: 700; letter-spacing: 3px; opacity: 0.7; }
+    .store-label { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .goal-bar {
+      margin-top: 8px;
+      height: 6px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      height: 100%;
+      background: var(--yellow);
+      border-radius: 3px;
+      transition: width 0.3s ease-out;
+      width: 0%;
+    }
+
+    .coupon-pill {
+      margin-top: 8px;
+      font-size: 11px;
+      background: var(--yellow);
+      color: var(--ink);
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-weight: 700;
+      transform: rotate(-1deg);
+    }
+
+    .shelf {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .item {
+      background: #fff;
+      border: 2px solid var(--paper-line);
+      border-radius: 6px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .item:active:not(.gone) { transform: scale(0.97); border-color: var(--green-mid); }
+    .item.gone { opacity: 0.3; pointer-events: none; }
+
+    .item-tag {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .item-emoji { font-size: 32px; text-align: center; margin-bottom: 4px; }
+    .item-name { font-size: 11px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .item-cost { font-size: 13px; font-weight: 700; color: var(--green); }
+    .item-worth { font-size: 10px; color: var(--muted); }
+
+    .dock {
+      background: #fff;
+      border-top: 3px dashed var(--paper-line);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+
+    .receipt-row { display: flex; justify-content: space-between; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    .receipt-row.goal { font-weight: 700; color: var(--green); font-size: 12px; border-top: 1px solid var(--paper-line); margin-top: 6px; padding-top: 6px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-restock { background: var(--paper-line); color: var(--ink); }
+    .btn-restock:disabled { opacity: 0.35; }
+    .btn-next { background: var(--green); color: #fff; }
+    .btn-next:disabled { opacity: 0.35; }
+
+    /* Screens */
+    .screen {
+      position: fixed;
+      inset: 0;
+      background: var(--green);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .hidden { display: none !important; }
+    .screen.hidden { display: none; }
+
+    .panel {
+      background: var(--paper);
+      width: 100%;
+      max-width: 380px;
+      padding: 24px 20px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .panel h2 { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .panel p { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+    .coupon-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      margin-bottom: 8px;
+      border: 2px solid var(--paper-line);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.12s;
+    }
+
+    .coupon-opt:hover, .coupon-opt.selected { border-color: var(--green-mid); background: #f8fdf9; }
+    .coupon-opt strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .coupon-opt span { font-size: 12px; color: var(--muted); }
+
+    .start-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .start-btn:disabled { opacity: 0.4; }
+
+    .reveal-gap {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--green);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 12px 0;
+    }
+
+    .combo-stamps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+    .stamp { background: var(--yellow); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 2px; transform: rotate(-2deg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .goal-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Coupon pick -->
+  <div class="screen" id="pickScreen">
+    <div class="panel">
+      <h2>SPREE</h2>
+      <p>₹50,000 budget · build a haul worth ₹1,00,000</p>
+      <div id="couponOpts"></div>
+      <button class="start-btn" id="startBtn" disabled>Start run</button>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div class="app hidden" id="gameApp">
+    <div class="top">
+      <div class="brand">SPREE RUN</div>
+      <div class="store-label" id="storeLabel">Store 1 — Sarojini Energy</div>
+      <div class="meta">
+        <span>Budget <strong id="budgetLeft">₹50,000</strong></span>
+        <span>Restocks <strong id="restocksLeft">3</strong></span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goalFill"></div></div>
+      <div class="coupon-pill" id="couponPill"></div>
+    </div>
+
+    <div class="shelf" id="shelf"></div>
+
+    <div class="dock">
+      <div class="receipt-row"><span>SPENT</span><span id="spent">₹0</span></div>
+      <div class="receipt-row"><span>HAUL WORTH</span><span id="haulWorth">₹0</span></div>
+      <div class="receipt-row goal"><span>GOAL ₹1,00,000</span><span id="goalPct">0%</span></div>
+      <div class="actions">
+        <button class="btn btn-restock" id="restockBtn">Restock (3)</button>
+        <button class="btn btn-next" id="nextBtn" disabled>Next store →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reveal -->
+  <div class="screen hidden" id="revealScreen">
+    <div class="panel">
+      <h2 id="revealTitle">Run over</h2>
+      <p id="revealSub"></p>
+      <div class="combo-stamps" id="revealStamps"></div>
+      <div class="reveal-gap" id="revealGap">+₹0</div>
+      <button class="start-btn" id="replayBtn">Run it back</button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      budget: 50000,
+      goalWorth: 100000,
+      restocksPerStore: 3,
+      shelfSize: 8,
+    };
+
+    const TAGS = ['drip', 'tech', 'ghar', 'khana'];
+    const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+    const COUPONS = [
+      { id: 'pehla', name: 'Pehla Free', rule: 'First pick costs ₹0' },
+      { id: 'drip', name: 'Drip Dealer', rule: 'Drip items worth ×2' },
+      { id: 'bulk', name: 'Bulk Buyer', rule: '3+ same tag → that tag is ×3' },
+      { id: 'steal', name: 'Steal Deal', rule: 'Cheapest pick worth doubles' },
+      { id: 'refund', name: 'Restock Refund', rule: 'Each restock gives ₹1,500 back' },
+      { id: 'budget', name: 'Under ₹1k', rule: 'Items under ₹1,000 worth ×2' },
+    ];
+
+    const STORES = [
+      { name: 'Store 1 — Sarojini Energy', tier: 1 },
+      { name: 'Store 2 — Phoenix Mall', tier: 2 },
+      { name: 'Store 3 — Duty Free Dreams', tier: 3 },
+    ];
+
+    const CATALOG = {
+      1: [
+        { name: 'Graphic Tee Random', emoji: '👕', cost: 499, worth: 1299, tag: 'drip' },
+        { name: 'Jhumka Too Big', emoji: '💍', cost: 449, worth: 1299, tag: 'drip' },
+        { name: 'Phone Case Useless', emoji: '📱', cost: 299, worth: 799, tag: 'tech' },
+        { name: 'USB Fan Backwards', emoji: '🌀', cost: 399, worth: 1299, tag: 'tech' },
+        { name: 'Mosquito Bat', emoji: '🏏', cost: 299, worth: 599, tag: 'ghar' },
+        { name: 'Scented Candle', emoji: '🕯️', cost: 599, worth: 1499, tag: 'ghar' },
+        { name: 'Amul Ghee 1L', emoji: '🫙', cost: 599, worth: 749, tag: 'khana' },
+        { name: 'Chai Flask', emoji: '☕', cost: 649, worth: 1299, tag: 'khana' },
+        { name: 'Slippers Bathroom', emoji: '🥿', cost: 349, worth: 699, tag: 'drip' },
+        { name: 'LED Strip RGB', emoji: '💡', cost: 499, worth: 1499, tag: 'ghar' },
+      ],
+      2: [
+        { name: 'Kurti Chaos Print', emoji: '👗', cost: 899, worth: 2499, tag: 'drip' },
+        { name: 'Hoodie Delhi Winter', emoji: '🧥', cost: 1599, worth: 3999, tag: 'drip' },
+        { name: 'Bose-ish Earbuds', emoji: '🎧', cost: 2499, worth: 8999, tag: 'tech' },
+        { name: 'Smart Watch', emoji: '⌚', cost: 1999, worth: 5999, tag: 'tech' },
+        { name: 'Bean Bag Regret', emoji: '🛋️', cost: 3499, worth: 6999, tag: 'ghar' },
+        { name: 'Bedsheet 300 Thread Lie', emoji: '🛌', cost: 1299, worth: 2999, tag: 'ghar' },
+        { name: 'Electric Kettle', emoji: '🫖', cost: 899, worth: 1799, tag: 'khana' },
+        { name: 'Tiffin 5 Compartment', emoji: '🍱', cost: 549, worth: 999, tag: 'khana' },
+        { name: 'Power Bank 20k', emoji: '🔋', cost: 999, worth: 2499, tag: 'tech' },
+        { name: 'Sunglasses Bollywood', emoji: '🕶️', cost: 599, worth: 1999, tag: 'drip' },
+      ],
+      3: [
+        { name: 'Saree Wedding Season', emoji: '🥻', cost: 4999, worth: 12999, tag: 'drip' },
+        { name: 'Mech Keyboard Clicky', emoji: '⌨️', cost: 3499, worth: 6999, tag: 'tech' },
+        { name: 'Mini Projector 720p', emoji: '📽️', cost: 4499, worth: 9999, tag: 'tech' },
+        { name: 'Instant Pot InstaBot', emoji: '🍲', cost: 3999, worth: 7999, tag: 'khana' },
+        { name: 'Weighted Blanket', emoji: '🛏️', cost: 2799, worth: 5499, tag: 'ghar' },
+        { name: 'Backpack Commute XL', emoji: '🎒', cost: 1899, worth: 4499, tag: 'drip' },
+        { name: 'Ring Light Influencer', emoji: '⭕', cost: 999, worth: 2499, tag: 'tech' },
+        { name: 'Monitor Stand', emoji: '🖥️', cost: 1299, worth: 2999, tag: 'tech' },
+      ],
+    };
+
+    let coupon = null, selectedCouponId = null;
+    let storeIdx = 0, restocks = CONFIG.restocksPerStore;
+    let budgetLeft = CONFIG.budget, cart = [];
+    let shelf = [], pool = [];
+    let firstPickUsed = false;
+
+    const $ = (s) => document.querySelector(s);
+
+    function shuffle(a) {
+      const x = [...a];
+      for (let i = x.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [x[i], x[j]] = [x[j], x[i]];
+      }
+      return x;
+    }
+
+    function tagMult(count, tag) {
+      if (coupon?.id === 'bulk' && count >= 3) return 3;
+      if (count >= 3) return 3;
+      if (count >= 2) return 2;
+      return 1;
+    }
+
+    function itemWorth(item, idx, counts) {
+      let w = item.worth;
+      const mult = tagMult(counts[item.tag], item.tag);
+      w *= mult;
+      if (coupon?.id === 'drip' && item.tag === 'drip') w *= 2;
+      if (coupon?.id === 'budget' && item.cost < 1000) w *= 2;
+      if (coupon?.id === 'steal') {
+        const cheapest = cart.reduce((m, c, i) => c.cost < m.cost ? { cost: c.cost, i } : m, { cost: Infinity, i: -1 });
+        if (idx === cheapest.i) w *= 2;
+      }
+      return w;
+    }
+
+    function calcTotals() {
+      const counts = {};
+      cart.forEach(i => { counts[i.tag] = (counts[i.tag] || 0) + 1; });
+      const spent = cart.reduce((s, i) => s + i.paid, 0);
+      const worth = cart.reduce((s, i, idx) => s + itemWorth(i, idx, counts), 0);
+      const combos = TAGS.filter(t => counts[t] >= 2).map(t => `${t}×${tagMult(counts[t], t)}`);
+      return { spent, worth, counts, combos };
+    }
+
+    function updateHUD() {
+      const { spent, worth } = calcTotals();
+      $('#budgetLeft').textContent = fmt(budgetLeft);
+      $('#spent').textContent = fmt(spent);
+      $('#haulWorth').textContent = fmt(worth);
+      const pct = Math.min(100, Math.round((worth / CONFIG.goalWorth) * 100));
+      $('#goalPct').textContent = `${pct}%`;
+      $('#goalFill').style.width = `${pct}%`;
+      $('#restocksLeft').textContent = restocks;
+      $('#restockBtn').textContent = `Restock (${restocks})`;
+      $('#restockBtn').disabled = restocks <= 0;
+      $('#nextBtn').disabled = storeIdx >= STORES.length - 1;
+      if (worth >= CONFIG.goalWorth) endRun(true);
+      else if (budgetLeft <= 0 && !canAffordAnything()) endRun(false);
+    }
+
+    function canAffordAnything() {
+      return shelf.some(i => !i.gone && i.cost <= budgetLeft) || pool.some(i => i.cost <= budgetLeft);
+    }
+
+    function loadStore() {
+      const tier = STORES[storeIdx].tier;
+      pool = shuffle(CATALOG[tier].map((c, i) => ({ ...c, uid: `${storeIdx}-${i}` })));
+      shelf = [];
+      for (let i = 0; i < CONFIG.shelfSize && pool.length; i++) {
+        shelf.push({ ...pool.pop(), gone: false });
+      }
+      restocks = CONFIG.restocksPerStore;
+      $('#storeLabel').textContent = STORES[storeIdx].name;
+      renderShelf();
+      updateHUD();
+    }
+
+    function renderShelf() {
+      const el = $('#shelf');
+      el.innerHTML = '';
+      shelf.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'item' + (item.gone ? ' gone' : '');
+        if (!item.gone && item.cost > budgetLeft) div.style.opacity = '0.5';
+        div.innerHTML = `
+          <div class="item-tag">${item.tag}</div>
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-cost">${fmt(item.cost)}</div>
+          <div class="item-worth">worth ${fmt(item.worth)}</div>
+        `;
+        if (!item.gone) div.addEventListener('click', () => buy(idx));
+        el.appendChild(div);
+      });
+    }
+
+    function buy(idx) {
+      const item = shelf[idx];
+      if (item.gone) return;
+      let paid = item.cost;
+      if (coupon?.id === 'pehla' && !firstPickUsed) { paid = 0; firstPickUsed = true; }
+      if (paid > budgetLeft) return;
+      budgetLeft -= paid;
+      item.gone = true;
+      cart.push({ ...item, paid });
+      renderShelf();
+      updateHUD();
+    }
+
+    function restock() {
+      if (restocks <= 0) return;
+      restocks--;
+      if (coupon?.id === 'refund') budgetLeft = Math.min(CONFIG.budget, budgetLeft + 1500);
+      const goneIdx = shelf.map((s, i) => s.gone ? i : -1).filter(i => i >= 0);
+      goneIdx.forEach(idx => {
+        if (pool.length) shelf[idx] = { ...pool.pop(), gone: false };
+      });
+      renderShelf();
+      updateHUD();
+    }
+
+    function nextStore() {
+      if (storeIdx >= STORES.length - 1) return;
+      storeIdx++;
+      loadStore();
+    }
+
+    function endRun(won) {
+      const { spent, worth, combos } = calcTotals();
+      const gap = worth - spent;
+      $('#revealTitle').textContent = won ? '₹1L haul. Thrift god.' : 'Budget blown — still a haul';
+      $('#revealSub').textContent = `Spent ${fmt(spent)} · Haul worth ${fmt(worth)}`;
+      $('#revealGap').textContent = `+${fmt(gap)}`;
+      const stamps = $('#revealStamps');
+      stamps.innerHTML = '';
+      if (coupon) {
+        const s = document.createElement('span');
+        s.className = 'stamp';
+        s.textContent = coupon.name;
+        stamps.appendChild(s);
+      }
+      combos.forEach(c => {
+        const s = document.createElement('span');
+        s.className = 'stamp';
+        s.textContent = c;
+        stamps.appendChild(s);
+      });
+      $('#gameApp').classList.add('hidden');
+      $('#revealScreen').classList.remove('hidden');
+    }
+
+    function showCouponPick() {
+      selectedCouponId = null;
+      $('#startBtn').disabled = true;
+      const opts = shuffle(COUPONS).slice(0, 3);
+      const el = $('#couponOpts');
+      el.innerHTML = '';
+      opts.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'coupon-opt';
+        btn.innerHTML = `<strong>${c.name}</strong><span>${c.rule}</span>`;
+        btn.addEventListener('click', () => {
+          el.querySelectorAll('.coupon-opt').forEach(o => o.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedCouponId = c.id;
+          coupon = c;
+          $('#startBtn').disabled = false;
+        });
+        el.appendChild(btn);
+      });
+      $('#pickScreen').classList.remove('hidden');
+      $('#gameApp').classList.add('hidden');
+      $('#revealScreen').classList.add('hidden');
+    }
+
+    function startRun() {
+      storeIdx = 0;
+      budgetLeft = CONFIG.budget;
+      cart = [];
+      firstPickUsed = false;
+      $('#couponPill').textContent = coupon ? `🎟 ${coupon.name}` : '';
+      $('#pickScreen').classList.add('hidden');
+      $('#gameApp').classList.remove('hidden');
+      loadStore();
+    }
+
+    $('#startBtn').addEventListener('click', startRun);
+    $('#restockBtn').addEventListener('click', restock);
+    $('#nextBtn').addEventListener('click', nextStore);
+    $('#replayBtn').addEventListener('click', showCouponPick);
+
+    showCouponPick();
+  </script>
+</body>
+</html>

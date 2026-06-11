@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SALE — Flash Sale</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #ff3f6c;
+      --accent-dark: #e8365f;
+      --text: #282c3f;
+      --text-muted: #94969f;
+      --border: #eaeaec;
+      --bg: #ffffff;
+      --green: #03a685;
+      --danger: #d6304a;
+      --radius: 4px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f4f4f5;
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      padding-top: var(--safe-top);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .cart-btn {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .cart-btn.nudge { animation: cart-nudge 0.2s ease-out; }
+
+    @keyframes cart-nudge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      transition: transform 0.15s ease-out;
+    }
+
+    .cart-badge.visible { transform: scale(1); }
+    .cart-badge.bump { animation: badge-bump 0.2s ease-out; }
+
+    @keyframes badge-bump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── Sale banner ── */
+    .sale-banner {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: background-color 0.4s;
+    }
+
+    .sale-banner .timer-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 3.2ch;
+      display: inline-block;
+      transition: color 0.3s;
+    }
+
+    .timer.bump { animation: timer-bump 0.2s ease-out; }
+
+    @keyframes timer-bump {
+      0% { transform: scale(1); color: inherit; }
+      40% { transform: scale(1.12); color: #a8f5d0; }
+      100% { transform: scale(1); color: inherit; }
+    }
+
+    .sale-banner.urgent { background: #c62828; }
+    .timer.urgent { color: #ffcdd2; }
+
+    .timer-float {
+      position: absolute;
+      left: 100%;
+      margin-left: 6px;
+      color: #a8f5d0;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(0);
+    }
+
+    .timer-float.show {
+      animation: float-up 0.7s ease-out forwards;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-18px); }
+    }
+
+    /* ── Product grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    .card {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.card-enter {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .card.card-enter.show {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+    }
+
+    .card.grid-stagger {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .card.grid-stagger.show {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+    }
+
+    .card-image {
+      aspect-ratio: 3/4;
+      background: #f9f9f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      position: relative;
+    }
+
+    .off-chip {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    .card-body {
+      padding: 10px 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-name {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .card-prices {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mrp {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 9px 0;
+      background: var(--bg);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, transform 0.1s;
+    }
+
+    .add-btn:active {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(0.96);
+    }
+
+    .add-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ── Flying thumbnail (transform-only arc) ── */
+    .fly-thumb {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      z-index: 200;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .fly-thumb-x,
+    .fly-thumb-y {
+      width: 100%;
+      height: 100%;
+    }
+
+    .fly-thumb-face {
+      width: 48px;
+      height: 48px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .fly-thumb-x.run { transition: transform 0.3s ease-out; }
+    .fly-thumb-y.run { transition: transform 0.3s ease-in, opacity 0.3s ease-in; }
+
+    /* ── Order confirmed ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .confirm-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 92dvh;
+      background: var(--bg);
+      border-radius: 16px 16px 0 0;
+      padding: 24px 20px calc(24px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+      overflow-y: auto;
+    }
+
+    .overlay.visible .confirm-sheet {
+      transform: translateY(0);
+    }
+
+    .confirm-emoji {
+      font-size: 48px;
+      text-align: center;
+      margin-bottom: 12px;
+      opacity: 0;
+      transform: scale(0.5);
+    }
+
+    .confirm-emoji.pop {
+      animation: emoji-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes emoji-pop {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .confirm-title {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .confirm-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .confirm-enter-pending {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+
+    .confirm-enter-show {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+      transition: opacity 0.22s ease-out, transform 0.22s ease-out, filter 0.22s ease-out;
+    }
+
+    .confirm-total {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .confirm-items {
+      border-top: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .confirm-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .confirm-item.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+    }
+
+    .confirm-item-emoji {
+      font-size: 32px;
+      width: 44px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .confirm-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .confirm-item-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .confirm-item-price {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .delivery-note {
+      background: #f4fdf9;
+      border: 1px solid #c8f0e4;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #1a6b55;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .replay-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+
+    .replay-btn:active { background: var(--accent-dark); }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .fly-thumb-x.run, .fly-thumb-y.run { transition: opacity 0.15s; }
+      .timer.bump { animation: none; }
+      .timer-float.show { animation: fade-only 0.3s ease-out forwards; }
+      .confirm-item { transition: opacity 0.15s; transform: none; }
+      .confirm-sheet { transition: opacity 0.2s; transform: none; }
+      .overlay .confirm-sheet { opacity: 0; }
+      .overlay.visible .confirm-sheet { opacity: 1; }
+      .confirm-emoji.pop { animation: none; opacity: 1; transform: none; }
+      .confirm-enter-pending { filter: none; transform: none; }
+      .confirm-enter-show { transition: opacity 0.15s; transform: none; filter: none; }
+      .card.card-enter.show, .card.grid-stagger.show { transition: opacity 0.15s; transform: none; }
+      .cart-btn.nudge { animation: none; }
+      .sale-banner { transition: none; }
+      @keyframes float-up {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      @keyframes fade-only {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      .cart-badge.bump { animation: none; }
+      .add-btn:active { transform: none; }
+    }
+
+    .screen-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="sale-banner">
+        <span>⚡ FLASH SALE ENDS</span>
+        <span class="timer-wrap">
+          <span class="timer" id="timer">0:30</span>
+          <span class="timer-float" id="timerFloat">+4s</span>
+        </span>
+      </div>
+      <div class="header-row">
+        <div class="logo">SALE</div>
+        <button class="cart-btn" id="cartBtn" aria-label="Cart">
+          🛒
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="grid" id="grid"></main>
+
+    <div class="overlay" id="overlay">
+      <div class="confirm-sheet" id="confirmSheet">
+        <div class="confirm-emoji" id="confirmEmoji">🎉</div>
+        <h2 class="confirm-title confirm-enter-pending" id="confirmTitle">Order placed!</h2>
+        <p class="confirm-sub confirm-enter-pending" id="confirmSub">
+          <span class="confirm-total" id="confirmTotal">— items · ₹0</span>
+        </p>
+        <div class="confirm-items" id="confirmItems"></div>
+        <div class="delivery-note">
+          <span>📦</span>
+          <span id="deliveryDate">Arriving by —</span>
+        </div>
+        <button class="replay-btn" id="replayBtn">Shop the next sale</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Config ──────────────────────────────────────────────
+    const CONFIG = {
+      startSeconds: 30,
+      addBonusSeconds: 4,
+      maxSeconds: 59,
+      urgentThreshold: 10,
+      gridSize: 8,
+      flyDurationMs: 300,
+      confirmAnimMs: 800,
+      cascadeCap: 10,
+    };
+
+    const fmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+    // ── Catalog (~60 fabricated items) ──────────────────────
+    const CATALOG = [
+      { name: 'Air Max Knockoffs — "Nikee"', emoji: '👟', price: 1299, mrp: 4999, category: 'shoes' },
+      { name: 'Bose-ish Earbuds Pro', emoji: '🎧', price: 2499, mrp: 8999, category: 'audio' },
+      { name: 'Amul Ghee Family Pack 1L', emoji: '🫙', price: 599, mrp: 749, category: 'grocery' },
+      { name: 'Bean Bag — "Sit & Regret"', emoji: '🛋️', price: 3499, mrp: 6999, category: 'home' },
+      { name: 'USB Fan That Spins Backwards', emoji: '🌀', price: 399, mrp: 1299, category: 'gadget' },
+      { name: 'Kurti — Floral Chaos Print', emoji: '👗', price: 899, mrp: 2499, category: 'fashion' },
+      { name: 'Noise Cancelling... Nothing', emoji: '🔇', price: 199, mrp: 999, category: 'audio' },
+      { name: 'Smart Watch (Tells Time Only)', emoji: '⌚', price: 1999, mrp: 5999, category: 'gadget' },
+      { name: 'Patola Dupatta — Gujarat Vibes', emoji: '🧣', price: 1499, mrp: 3999, category: 'fashion' },
+      { name: 'Masala Dosa Maker (Untested)', emoji: '🫓', price: 799, mrp: 1999, category: 'kitchen' },
+      { name: 'LED Strip — RGB Regret Edition', emoji: '💡', price: 499, mrp: 1499, category: 'home' },
+      { name: 'Chai Flask — 24hr Hot Claim', emoji: '☕', price: 649, mrp: 1299, category: 'kitchen' },
+      { name: 'Crocs But Make It Fashion', emoji: '🩴', price: 999, mrp: 2999, category: 'shoes' },
+      { name: 'Bluetooth Speaker — Bass = Lie', emoji: '🔊', price: 1199, mrp: 3499, category: 'audio' },
+      { name: 'Weighted Blanket (Summer Edition)', emoji: '🛏️', price: 2799, mrp: 5499, category: 'home' },
+      { name: 'Phone Grip With Fake Gem', emoji: '💎', price: 299, mrp: 799, category: 'gadget' },
+      { name: 'Saree — Wedding Season Special', emoji: '🥻', price: 4999, mrp: 12999, category: 'fashion' },
+      { name: 'Electric Kettle — Boils Dreams', emoji: '🫖', price: 899, mrp: 1799, category: 'kitchen' },
+      { name: 'Yoga Mat (Never Unrolled)', emoji: '🧘', price: 699, mrp: 1999, category: 'fitness' },
+      { name: 'Protein Powder — Chocolate Regret', emoji: '🥤', price: 1899, mrp: 3499, category: 'fitness' },
+      { name: 'Mini Projector — 720p of Sadness', emoji: '📽️', price: 4499, mrp: 9999, category: 'gadget' },
+      { name: 'Desk Lamp — Study Motivation', emoji: '🔦', price: 799, mrp: 1999, category: 'home' },
+      { name: 'Jhumka Earrings — Too Big', emoji: '💍', price: 449, mrp: 1299, category: 'fashion' },
+      { name: 'Instant Pot Dupe — "InstaBot"', emoji: '🍲', price: 3999, mrp: 7999, category: 'kitchen' },
+      { name: 'Sneaker Cleaner Kit', emoji: '🧽', price: 349, mrp: 699, category: 'shoes' },
+      { name: 'Ring Light — Influencer Starter', emoji: '⭕', price: 999, mrp: 2499, category: 'gadget' },
+      { name: 'Bedsheet Set — 300 Thread Lie', emoji: '🛌', price: 1299, mrp: 2999, category: 'home' },
+      { name: 'Tiffin Box — 5 Compartment Chaos', emoji: '🍱', price: 549, mrp: 999, category: 'kitchen' },
+      { name: 'Running Shoes — Walk Only', emoji: '🏃', price: 2199, mrp: 5499, category: 'shoes' },
+      { name: 'Hoodie — "Delhi Winter Ready"', emoji: '🧥', price: 1599, mrp: 3999, category: 'fashion' },
+      { name: 'Power Bank 20000mAh (Maybe)', emoji: '🔋', price: 999, mrp: 2499, category: 'gadget' },
+      { name: 'Incense Holder — Zen Denied', emoji: '🪔', price: 399, mrp: 899, category: 'home' },
+      { name: 'Trimmer — Beard Not Included', emoji: '✂️', price: 1499, mrp: 3499, category: 'grooming' },
+      { name: 'Face Serum — Glow Unverified', emoji: '🧴', price: 699, mrp: 1799, category: 'grooming' },
+      { name: 'Backpack — Office Commute XL', emoji: '🎒', price: 1899, mrp: 4499, category: 'bags' },
+      { name: 'Sling Bag — Metro Friendly', emoji: '👜', price: 799, mrp: 1999, category: 'bags' },
+      { name: 'Sunglasses — Bollywood Aviators', emoji: '🕶️', price: 599, mrp: 1999, category: 'fashion' },
+      { name: 'Wall Clock — Always 5 Min Late', emoji: '🕐', price: 449, mrp: 999, category: 'home' },
+      { name: 'Graphic Tee — Random English Words', emoji: '👕', price: 499, mrp: 1299, category: 'fashion' },
+      { name: 'Mechanical Keyboard — Clicky Rage', emoji: '⌨️', price: 3499, mrp: 6999, category: 'gadget' },
+      { name: 'Monitor Stand — Neck Saver', emoji: '🖥️', price: 1299, mrp: 2999, category: 'gadget' },
+      { name: 'Copper Bottle — Ayurveda Vibes', emoji: '🍶', price: 899, mrp: 1799, category: 'kitchen' },
+      { name: 'Dumbbells 5kg Pair (Doorstop)', emoji: '🏋️', price: 999, mrp: 1999, category: 'fitness' },
+      { name: 'Resistance Bands — Snap Guaranteed', emoji: '🎗️', price: 399, mrp: 999, category: 'fitness' },
+      { name: 'Lunch Bag — Leakproof (Allegedly)', emoji: '🥡', price: 449, mrp: 899, category: 'kitchen' },
+      { name: 'Slippers — Bathroom Luxury', emoji: '🥿', price: 349, mrp: 699, category: 'shoes' },
+      { name: 'Table Fan — Monsoon Survivor', emoji: '🌬️', price: 1499, mrp: 2999, category: 'home' },
+      { name: 'Mosquito Bat — Cricket Mode', emoji: '🏏', price: 299, mrp: 599, category: 'home' },
+      { name: 'Hair Dryer — Salon at Home', emoji: '💇', price: 1199, mrp: 2799, category: 'grooming' },
+      { name: 'Perfume — Smells Like Confidence', emoji: '🌸', price: 899, mrp: 2499, category: 'grooming' },
+      { name: 'Laptop Sleeve — Padded Ego', emoji: '💻', price: 699, mrp: 1499, category: 'bags' },
+      { name: 'Travel Pillow — Neck Cramp Edition', emoji: '🛫', price: 549, mrp: 1299, category: 'bags' },
+      { name: 'Water Bottle — Motivational Quote', emoji: '🚰', price: 399, mrp: 899, category: 'fitness' },
+      { name: 'Desk Organizer — Chaos Contained', emoji: '📎', price: 499, mrp: 1199, category: 'home' },
+      { name: 'Phone Case — Aesthetic But Useless', emoji: '📱', price: 299, mrp: 799, category: 'gadget' },
+      { name: 'Wireless Mouse — Battery Eater', emoji: '🖱️', price: 699, mrp: 1799, category: 'gadget' },
+      { name: 'Notebook Set — Journaling Era', emoji: '📓', price: 349, mrp: 699, category: 'home' },
+      { name: 'Scented Candle — Ghar Sweet Ghar', emoji: '🕯️', price: 599, mrp: 1499, category: 'home' },
+      { name: 'Throw Pillow — Aesthetic Only', emoji: '🛋️', price: 449, mrp: 999, category: 'home' },
+      { name: 'Indoor Plant — Already Dead', emoji: '🪴', price: 399, mrp: 899, category: 'home' },
+    ];
+
+    // ── State ───────────────────────────────────────────────
+    let pool = [];
+    let visible = [];
+    let cart = [];
+    let secondsLeft = CONFIG.startSeconds;
+    let timerInterval = null;
+    let gameOver = false;
+
+    const motionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionMQ.matches;
+    motionMQ.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
+    const $ = (sel) => document.querySelector(sel);
+
+    // ── Helpers ─────────────────────────────────────────────
+    function restartAnim(el, className) {
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+    }
+
+    function pctOff(price, mrp) {
+      return Math.round((1 - price / mrp) * 100);
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function deliveryDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 3 + Math.floor(Math.random() * 4));
+      return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function showTimerFloat(text) {
+      const float = $('#timerFloat');
+      float.textContent = text;
+      float.classList.remove('show');
+      void float.offsetWidth;
+      float.classList.add('show');
+    }
+
+    // ── Timer ───────────────────────────────────────────────
+    function updateTimerDisplay() {
+      const el = $('#timer');
+      el.textContent = formatTime(secondsLeft);
+      const urgent = secondsLeft <= CONFIG.urgentThreshold;
+      el.classList.toggle('urgent', urgent);
+      el.closest('.sale-banner').classList.toggle('urgent', urgent);
+    }
+
+    function extendTimer() {
+      if (secondsLeft >= CONFIG.maxSeconds) {
+        showTimerFloat('MAX');
+        return;
+      }
+
+      const before = secondsLeft;
+      secondsLeft = Math.min(secondsLeft + CONFIG.addBonusSeconds, CONFIG.maxSeconds);
+      updateTimerDisplay();
+
+      if (secondsLeft > before) {
+        showTimerFloat(`+${CONFIG.addBonusSeconds}s`);
+        restartAnim($('#timer'), 'bump');
+      }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (gameOver) return;
+        secondsLeft--;
+        updateTimerDisplay();
+        if (secondsLeft <= 0) endSale();
+      }, 1000);
+    }
+
+    // ── Cart UI ─────────────────────────────────────────────
+    function nudgeCart() {
+      restartAnim($('#cartBtn'), 'nudge');
+    }
+
+    function updateCartBadge(animate) {
+      const badge = $('#cartBadge');
+      badge.textContent = cart.length;
+      badge.classList.toggle('visible', cart.length > 0);
+      if (animate) {
+        restartAnim(badge, 'bump');
+        nudgeCart();
+      }
+    }
+
+    // ── Fly animation (transform arc) ───────────────────────
+    function flyToCart(emoji, fromRect) {
+      const cartRect = $('#cartBtn').getBoundingClientRect();
+      const startX = fromRect.left + fromRect.width / 2 - 24;
+      const startY = fromRect.top + fromRect.height / 2 - 24;
+      const endX = cartRect.left + cartRect.width / 2 - 24;
+      const endY = cartRect.top + cartRect.height / 2 - 24;
+      const dx = endX - startX;
+      const dy = endY - startY;
+
+      const thumb = document.createElement('div');
+      thumb.className = 'fly-thumb';
+      thumb.style.left = `${startX}px`;
+      thumb.style.top = `${startY}px`;
+      thumb.innerHTML = `
+        <div class="fly-thumb-x">
+          <div class="fly-thumb-y">
+            <div class="fly-thumb-face">${emoji}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(thumb);
+
+      const flyX = thumb.querySelector('.fly-thumb-x');
+      const flyY = thumb.querySelector('.fly-thumb-y');
+
+      if (reducedMotion) {
+        flyY.style.opacity = '0';
+        setTimeout(() => {
+          thumb.remove();
+          updateCartBadge(true);
+        }, 150);
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        flyX.classList.add('run');
+        flyY.classList.add('run');
+        flyX.style.transform = `translateX(${dx}px)`;
+        flyY.style.transform = `translateY(${dy}px) scale(0.3)`;
+        flyY.style.opacity = '0.6';
+      });
+
+      setTimeout(() => {
+        thumb.remove();
+        updateCartBadge(true);
+      }, CONFIG.flyDurationMs);
+    }
+
+    // ── Product cards ───────────────────────────────────────
+    function renderCard(product, index) {
+      const off = pctOff(product.price, product.mrp);
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.index = index;
+      card.innerHTML = `
+        <div class="card-image">
+          <span class="off-chip">${off}% OFF</span>
+          <span>${product.emoji}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${product.name}</div>
+          <div class="card-prices">
+            <span class="price">${fmt.format(product.price)}</span>
+            <span class="mrp">${fmt.format(product.mrp)}</span>
+          </div>
+          <button class="add-btn">ADD</button>
+        </div>
+      `;
+
+      card.querySelector('.add-btn').addEventListener('click', () => {
+        if (gameOver) return;
+        const imgRect = card.querySelector('.card-image').getBoundingClientRect();
+        addToCart(product, index, imgRect);
+      });
+
+      return card;
+    }
+
+    function renderGrid() {
+      const grid = $('#grid');
+      grid.innerHTML = '';
+      visible.forEach((product, i) => grid.appendChild(renderCard(product, i)));
+    }
+
+    function staggerGridIn() {
+      const cards = [...$('#grid').children];
+      cards.forEach((card, i) => {
+        card.classList.add('grid-stagger');
+        setTimeout(() => {
+          card.classList.add('show');
+        }, i * 30);
+      });
+    }
+
+    function backfillSlot(index) {
+      if (pool.length === 0) return;
+      const next = pool.pop();
+      visible[index] = next;
+      const grid = $('#grid');
+      const oldCard = grid.children[index];
+      const newCard = renderCard(next, index);
+      newCard.classList.add('card-enter');
+      grid.replaceChild(newCard, oldCard);
+      if (reducedMotion) {
+        newCard.classList.add('show');
+      } else {
+        requestAnimationFrame(() => newCard.classList.add('show'));
+      }
+    }
+
+    function addToCart(product, index, imgRect) {
+      cart.push(product);
+      flyToCart(product.emoji, imgRect);
+      extendTimer();
+      backfillSlot(index);
+    }
+
+    // ── Order confirmed ─────────────────────────────────────
+    function resetConfirmUI() {
+      const emoji = $('#confirmEmoji');
+      const title = $('#confirmTitle');
+      const sub = $('#confirmSub');
+      emoji.classList.remove('pop');
+      title.classList.remove('confirm-enter-show');
+      title.classList.add('confirm-enter-pending');
+      sub.classList.remove('confirm-enter-show');
+      sub.classList.add('confirm-enter-pending');
+      $('#confirmItems').innerHTML = '';
+    }
+
+    function buildConfirmItem(p, revealed) {
+      const row = document.createElement('div');
+      row.className = 'confirm-item' + (revealed ? ' revealed' : '');
+      row.innerHTML = `
+        <div class="confirm-item-emoji">${p.emoji}</div>
+        <div class="confirm-item-info">
+          <div class="confirm-item-name">${p.name}</div>
+          <div class="confirm-item-price">${fmt.format(p.price)}</div>
+        </div>
+      `;
+      return row;
+    }
+
+    function runCelebration(total) {
+      const itemsEl = $('#confirmItems');
+      const totalEl = $('#confirmTotal');
+      const title = $('#confirmTitle');
+      const sub = $('#confirmSub');
+
+      if (cart.length === 0) {
+        title.textContent = 'Sale ended';
+        totalEl.textContent = 'You bought nothing 🫠';
+        sub.classList.remove('confirm-enter-pending');
+        sub.classList.add('confirm-enter-show');
+        title.classList.remove('confirm-enter-pending');
+        title.classList.add('confirm-enter-show');
+        restartAnim($('#confirmEmoji'), 'pop');
+        return;
+      }
+
+      title.textContent = 'Order placed!';
+      restartAnim($('#confirmEmoji'), 'pop');
+
+      setTimeout(() => {
+        title.classList.remove('confirm-enter-pending');
+        title.classList.add('confirm-enter-show');
+        sub.classList.remove('confirm-enter-pending');
+        sub.classList.add('confirm-enter-show');
+      }, 60);
+
+      const countDuration = Math.min(CONFIG.confirmAnimMs * 0.4, 400);
+      const start = performance.now();
+      function tickCount(now) {
+        const t = Math.min((now - start) / countDuration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const displayTotal = Math.round(total * eased);
+        totalEl.textContent = `${cart.length} items · ${fmt.format(displayTotal)}`;
+        if (t < 1) requestAnimationFrame(tickCount);
+      }
+      requestAnimationFrame(tickCount);
+
+      const stagger = Math.min(CONFIG.confirmAnimMs / Math.max(Math.min(cart.length, CONFIG.cascadeCap), 1), 60);
+      cart.forEach((p, i) => {
+        const instant = i >= CONFIG.cascadeCap;
+        if (instant) {
+          itemsEl.appendChild(buildConfirmItem(p, true));
+          return;
+        }
+        setTimeout(() => {
+          const row = buildConfirmItem(p, false);
+          itemsEl.appendChild(row);
+          requestAnimationFrame(() => row.classList.add('revealed'));
+        }, i * stagger);
+      });
+    }
+
+    function runCelebrationReduced(total) {
+      const title = $('#confirmTitle');
+      const totalEl = $('#confirmTotal');
+      const itemsEl = $('#confirmItems');
+
+      if (cart.length === 0) {
+        title.textContent = 'Sale ended';
+        totalEl.textContent = 'You bought nothing 🫠';
+      } else {
+        title.textContent = 'Order placed!';
+        totalEl.textContent = `${cart.length} items · ${fmt.format(total)}`;
+      }
+
+      title.classList.remove('confirm-enter-pending');
+      title.classList.add('confirm-enter-show');
+      $('#confirmSub').classList.remove('confirm-enter-pending');
+      $('#confirmSub').classList.add('confirm-enter-show');
+      $('#confirmEmoji').classList.add('pop');
+
+      cart.forEach((p) => itemsEl.appendChild(buildConfirmItem(p, true)));
+    }
+
+    function endSale() {
+      gameOver = true;
+      clearInterval(timerInterval);
+      document.querySelectorAll('.add-btn').forEach((b) => (b.disabled = true));
+
+      const total = cart.reduce((s, p) => s + p.price, 0);
+      resetConfirmUI();
+      $('#deliveryDate').textContent = `Arriving by ${deliveryDate()}`;
+
+      const overlay = $('#overlay');
+      const sheet = $('#confirmSheet');
+
+      let settled = false;
+      const onSettled = () => {
+        if (settled) return;
+        settled = true;
+        if (reducedMotion) runCelebrationReduced(total);
+        else runCelebration(total);
+      };
+
+      sheet.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'transform') onSettled();
+      });
+      setTimeout(onSettled, 400);
+
+      overlay.classList.add('visible');
+    }
+
+    // ── Reset / replay ──────────────────────────────────────
+    function resetGameState() {
+      gameOver = false;
+      cart = [];
+      secondsLeft = CONFIG.startSeconds;
+      pool = shuffle(CATALOG.map((p, i) => ({ ...p, id: i })));
+      visible = [];
+      for (let i = 0; i < CONFIG.gridSize && pool.length; i++) {
+        visible.push(pool.pop());
+      }
+      updateTimerDisplay();
+      updateCartBadge(false);
+      resetConfirmUI();
+      $('#confirmItems').innerHTML = '';
+    }
+
+    function startRound({ stagger = false } = {}) {
+      resetGameState();
+      renderGrid();
+      if (stagger && !reducedMotion) staggerGridIn();
+      startTimer();
+    }
+
+    function initGame({ replay = false } = {}) {
+      if (replay) {
+        const overlay = $('#overlay');
+        const sheet = $('#confirmSheet');
+        overlay.classList.remove('visible');
+
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          sheet.removeEventListener('transitionend', onEnd);
+          startRound({ stagger: true });
+        };
+        const onEnd = (e) => {
+          if (e.propertyName === 'transform') finish();
+        };
+        sheet.addEventListener('transitionend', onEnd);
+        setTimeout(finish, 400);
+        return;
+      }
+      $('#overlay').classList.remove('visible');
+      startRound({ stagger: false });
+    }
+
+    $('#replayBtn').addEventListener('click', () => initGame({ replay: true }));
+
+    // ── Boot ────────────────────────────────────────────────
+    initGame();
+  </script>
+</body>
+</html>

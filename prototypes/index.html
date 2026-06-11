@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPREE Prototypes</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 480px;
+      margin: 48px auto;
+      padding: 0 24px;
+      color: #282c3f;
+      line-height: 1.5;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    h2 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #94969f;
+      margin: 28px 0 10px;
+      text-transform: uppercase;
+    }
+    p { color: #94969f; font-size: 14px; margin-bottom: 8px; }
+    a {
+      display: block;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 1px solid #eaeaec;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #282c3f;
+      transition: border-color 0.15s;
+    }
+    a:hover { border-color: #1b4332; }
+    a strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    a span { font-size: 13px; color: #94969f; }
+    .tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+      border-radius: 2px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .tag-current { background: #ff3f6c; color: #fff; }
+    .tag-fork { background: #ffe566; color: #1a1a1a; }
+    .tag-ladder { background: #1b4332; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Prototypes</h1>
+  <p>Ship-fast ladder — open on phone or narrow browser.</p>
+
+  <h2>Flash sale (current)</h2>
+  <a href="sale.html">
+    <strong>SALE <span class="tag tag-current">CURRENT</span></strong>
+    <span>Countdown extends +4s per add. Auto-checkout at 0:00. Myntra/Zara look.</span>
+  </a>
+  <a href="sale-diminish.html">
+    <strong>SALE — Diminishing Returns <span class="tag tag-fork">FORK</span></strong>
+    <span>Same loop, but repeat categories only give +2s. Tests ADD-mashing.</span>
+  </a>
+
+  <h2>SPREE ladder (receipt-core)</h2>
+  <a href="rush.html">
+    <strong>Rush <span class="tag tag-ladder">ARCADE</span></strong>
+    <span>90s timed spree · ₹50k budget · maximize worth gap. MrBeast energy.</span>
+  </a>
+  <a href="shelf.html">
+    <strong>Shelf <span class="tag tag-ladder">PUZZLE</span></strong>
+    <span>No timer · 4 tags · pair ×2, triple ×3 · figure out the combo.</span>
+  </a>
+  <a href="run.html">
+    <strong>Run <span class="tag tag-ladder">ROGUELIKE</span></strong>
+    <span>₹50k → ₹1L worth · 3 stores · restocks · pick a coupon · full loop.</span>
+  </a>
+</body>
+</html>

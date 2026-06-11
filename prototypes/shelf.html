@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SPREE — Shelf</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1b4332;
+      --green-mid: #2d6a4f;
+      --paper: #faf6f0;
+      --paper-line: #d4cfc4;
+      --ink: #1a1a1a;
+      --muted: #6b6b6b;
+      --yellow: #ffd60a;
+      --red: #e63946;
+      --tag-drip: #e63946;
+      --tag-tech: #457b9d;
+      --tag-ghar: #2d6a4f;
+      --tag-khana: #f4a261;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--green);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top {
+      background: var(--green);
+      color: #fff;
+      padding: calc(14px + var(--safe-top)) 16px 12px;
+    }
+
+    .brand { font-size: 11px; font-weight: 700; letter-spacing: 3px; opacity: 0.7; }
+    .headline { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .budget-bar {
+      margin-top: 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-legend {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag-pill {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 3px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .tag-pill.drip { background: var(--tag-drip); }
+    .tag-pill.tech { background: var(--tag-tech); }
+    .tag-pill.ghar { background: var(--tag-ghar); }
+    .tag-pill.khana { background: var(--tag-khana); }
+
+    .shelf {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .item {
+      background: #fff;
+      border: 2px solid var(--paper-line);
+      border-radius: 6px;
+      padding: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.12s, transform 0.1s;
+    }
+
+    .item.in-cart { border-color: var(--green-mid); background: #f8fdf9; }
+    .item:active { transform: scale(0.97); }
+
+    .item-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 2px;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .item-emoji { font-size: 34px; text-align: center; margin: 4px 0 6px; }
+    .item-name { font-size: 11px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+    .item-cost { font-size: 13px; font-weight: 700; color: var(--green); }
+    .item-worth { font-size: 10px; color: var(--muted); }
+
+    .receipt {
+      background: #fff;
+      border-top: 3px dashed var(--paper-line);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+
+    .receipt-head { text-align: center; font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
+
+    .combo-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      min-height: 22px;
+    }
+
+    .combo-stamp {
+      background: var(--yellow);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 2px;
+      transform: rotate(-2deg);
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .combo-stamp.show { opacity: 1; }
+    .combo-stamp.new { animation: pop 0.3s ease-out; }
+
+    @keyframes pop {
+      0% { transform: scale(1.5) rotate(-6deg); }
+      100% { transform: scale(1) rotate(-2deg); }
+    }
+
+    .receipt-row { display: flex; justify-content: space-between; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    .receipt-row.total { font-weight: 700; font-size: 13px; color: var(--green); border-top: 1px solid var(--paper-line); margin-top: 6px; padding-top: 6px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-checkout { background: var(--green); color: #fff; }
+    .btn-checkout:disabled { opacity: 0.4; }
+    .btn-clear { background: var(--paper-line); color: var(--ink); }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(27,67,50,0.92);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .overlay.visible { opacity: 1; pointer-events: auto; }
+
+    .reveal-card {
+      background: var(--paper);
+      width: 100%; max-width: 360px;
+      padding: 24px 20px;
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+    }
+
+    .overlay.visible .reveal-card { transform: scale(1); }
+
+    .reveal-title { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .reveal-gap { font-size: 32px; font-weight: 800; color: var(--green); text-align: center; font-variant-numeric: tabular-nums; margin: 12px 0 16px; }
+    .reveal-detail { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; text-align: center; color: var(--muted); margin-bottom: 16px; }
+    .replay { width: 100%; padding: 14px; background: var(--green); color: #fff; border: none; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .combo-stamp.new { animation: none; }
+      .reveal-card { transition: opacity 0.2s; transform: none; }
+      .overlay .reveal-card { opacity: 0; }
+      .overlay.visible .reveal-card { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="brand">SPREE SHELF</div>
+      <div class="headline">Build the combo</div>
+      <div class="budget-bar">
+        <span>Budget <strong id="budgetLeft">₹50,000</strong></span>
+        <span id="cartCount">0 picked</span>
+      </div>
+      <div class="tag-legend">
+        <span class="tag-pill drip">drip</span>
+        <span class="tag-pill tech">tech</span>
+        <span class="tag-pill ghar">ghar</span>
+        <span class="tag-pill khana">khana</span>
+        <span style="font-size:10px;opacity:0.7;margin-left:4px">pair ×2 · triple ×3</span>
+      </div>
+    </div>
+
+    <div class="shelf" id="shelf"></div>
+
+    <div class="receipt">
+      <div class="receipt-head">— RECEIPT —</div>
+      <div class="combo-row" id="combos"></div>
+      <div class="receipt-row"><span>SPENT</span><span id="spent">₹0</span></div>
+      <div class="receipt-row"><span>BASE WORTH</span><span id="baseWorth">₹0</span></div>
+      <div class="receipt-row"><span>AFTER COMBOS</span><span id="finalWorth">₹0</span></div>
+      <div class="receipt-row total"><span>GAP</span><span id="gap">₹0</span></div>
+      <div class="actions">
+        <button class="btn btn-clear" id="clearBtn">Clear</button>
+        <button class="btn btn-checkout" id="checkoutBtn" disabled>Check out</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="reveal-card">
+        <div class="reveal-title" id="revealTitle">—</div>
+        <div class="reveal-gap" id="revealGap">+₹0</div>
+        <div class="reveal-detail" id="revealDetail"></div>
+        <button class="replay" id="replayBtn">Run it back</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = { budget: 50000 };
+    const TAGS = ['drip', 'tech', 'ghar', 'khana'];
+    const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+    const SHELF = [
+      { name: 'Kurti Chaos Print', emoji: '👗', cost: 899, worth: 2499, tag: 'drip' },
+      { name: 'Saree Wedding Season', emoji: '🥻', cost: 4999, worth: 12999, tag: 'drip' },
+      { name: 'Hoodie Delhi Winter', emoji: '🧥', cost: 1599, worth: 3999, tag: 'drip' },
+      { name: 'Jhumka Too Big', emoji: '💍', cost: 449, worth: 1299, tag: 'drip' },
+      { name: 'Bose-ish Earbuds', emoji: '🎧', cost: 2499, worth: 8999, tag: 'tech' },
+      { name: 'Smart Watch Time Only', emoji: '⌚', cost: 1999, worth: 5999, tag: 'tech' },
+      { name: 'Mini Projector 720p', emoji: '📽️', cost: 4499, worth: 9999, tag: 'tech' },
+      { name: 'Phone Case Useless', emoji: '📱', cost: 299, worth: 799, tag: 'tech' },
+      { name: 'Bean Bag of Regret', emoji: '🛋️', cost: 3499, worth: 6999, tag: 'ghar' },
+      { name: 'LED Strip RGB', emoji: '💡', cost: 499, worth: 1499, tag: 'ghar' },
+      { name: 'Scented Candle Ghar', emoji: '🕯️', cost: 599, worth: 1499, tag: 'ghar' },
+      { name: 'Mosquito Bat Cricket', emoji: '🏏', cost: 299, worth: 599, tag: 'ghar' },
+      { name: 'Amul Ghee 1L', emoji: '🫙', cost: 599, worth: 749, tag: 'khana' },
+      { name: 'Chai Flask 24hr', emoji: '☕', cost: 649, worth: 1299, tag: 'khana' },
+      { name: 'Instant Pot InstaBot', emoji: '🍲', cost: 3999, worth: 7999, tag: 'khana' },
+      { name: 'Electric Kettle', emoji: '🫖', cost: 899, worth: 1799, tag: 'khana' },
+    ];
+
+    let cart = new Set();
+    let budgetLeft = CONFIG.budget;
+    let prevCombos = '';
+    let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const $ = (s) => document.querySelector(s);
+
+    function tagMult(count) {
+      if (count >= 3) return 3;
+      if (count >= 2) return 2;
+      return 1;
+    }
+
+    function calcCombos(items) {
+      const counts = {};
+      items.forEach(i => { counts[i.tag] = (counts[i.tag] || 0) + 1; });
+      const active = TAGS.filter(t => counts[t] >= 2).map(t => ({
+        tag: t,
+        count: counts[t],
+        mult: tagMult(counts[t]),
+      }));
+      return active;
+    }
+
+    function calcWorth(items) {
+      const counts = {};
+      items.forEach(i => { counts[i.tag] = (counts[i.tag] || 0) + 1; });
+      return items.reduce((sum, i) => sum + i.worth * tagMult(counts[i.tag]), 0);
+    }
+
+    function updateReceipt() {
+      const items = [...cart].map(id => SHELF[id]);
+      const spent = items.reduce((s, i) => s + i.cost, 0);
+      const base = items.reduce((s, i) => s + i.worth, 0);
+      const final = calcWorth(items);
+      const combos = calcCombos(items);
+      const comboKey = combos.map(c => `${c.tag}${c.mult}`).join(',');
+
+      $('#budgetLeft').textContent = fmt(budgetLeft);
+      $('#cartCount').textContent = `${items.length} picked`;
+      $('#spent').textContent = fmt(spent);
+      $('#baseWorth').textContent = fmt(base);
+      $('#finalWorth').textContent = fmt(final);
+      $('#gap').textContent = fmt(final - spent);
+      $('#checkoutBtn').disabled = items.length === 0;
+
+      const combosEl = $('#combos');
+      combosEl.innerHTML = '';
+      combos.forEach(c => {
+        const stamp = document.createElement('span');
+        stamp.className = 'combo-stamp show' + (comboKey !== prevCombos ? ' new' : '');
+        stamp.textContent = `${c.tag} ×${c.mult}`;
+        combosEl.appendChild(stamp);
+      });
+      prevCombos = comboKey;
+    }
+
+    function renderShelf() {
+      const el = $('#shelf');
+      el.innerHTML = '';
+      SHELF.forEach((item, idx) => {
+        const inCart = cart.has(idx);
+        const cantAfford = !inCart && item.cost > budgetLeft;
+        const div = document.createElement('div');
+        div.className = 'item' + (inCart ? ' in-cart' : '') + (cantAfford ? ' cant-afford' : '');
+        if (cantAfford) div.style.opacity = '0.45';
+        div.innerHTML = `
+          <span class="item-tag tag-pill ${item.tag}">${item.tag}</span>
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-cost">${fmt(item.cost)}</div>
+          <div class="item-worth">worth ${fmt(item.worth)}</div>
+        `;
+        div.addEventListener('click', () => toggle(idx));
+        el.appendChild(div);
+      });
+    }
+
+    function toggle(idx) {
+      const item = SHELF[idx];
+      if (cart.has(idx)) {
+        cart.delete(idx);
+        budgetLeft += item.cost;
+      } else if (item.cost <= budgetLeft) {
+        cart.add(idx);
+        budgetLeft -= item.cost;
+      }
+      renderShelf();
+      updateReceipt();
+    }
+
+    function checkout() {
+      const items = [...cart].map(id => SHELF[id]);
+      const spent = items.reduce((s, i) => s + i.cost, 0);
+      const final = calcWorth(items);
+      const gap = final - spent;
+      const combos = calcCombos(items);
+
+      let title = 'Solid haul';
+      if (gap >= 35000) title = 'Combo wizard';
+      else if (gap >= 20000) title = 'Tag master';
+      else if (gap >= 10000) title = 'Nice shelf';
+
+      $('#revealTitle').textContent = title;
+      $('#revealGap').textContent = `+${fmt(gap)}`;
+      $('#revealDetail').textContent = `${items.length} items · ${combos.map(c => c.tag + '×' + c.mult).join(', ') || 'no combos'} · spent ${fmt(spent)}`;
+      $('#overlay').classList.add('visible');
+    }
+
+    function init() {
+      cart = new Set();
+      budgetLeft = CONFIG.budget;
+      prevCombos = '';
+      $('#overlay').classList.remove('visible');
+      renderShelf();
+      updateReceipt();
+    }
+
+    $('#checkoutBtn').addEventListener('click', checkout);
+    $('#clearBtn').addEventListener('click', init);
+    $('#replayBtn').addEventListener('click', init);
+    init();
+  </script>
+</body>
+</html>
